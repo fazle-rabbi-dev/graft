@@ -38,12 +38,21 @@ cargo build          # fetches crates + compiles
 cargo run -- <args>  # build + run
 ```
 
-## Make `graft` available globally
+## Installation
 
-```bash
-cargo install --path .
-```
+1. Download the binary (.exe) from the [Releases](LINK_HERE) page on GitHub.
+2. Place `graft.exe` somewhere on your machine, e.g. `D:\Tools\graft\graft.exe`.
+3. You can double-click `graft.exe` to run it interactively — it will prompt you for repo, subpath, destination, and ref.
 
-Installs `graft.exe` into `~/.cargo/bin` (usually already on PATH). Then run `graft ...` from anywhere.
+## Make `graft` available globally (run from any terminal)
 
-Alternatively, copy `target/release/graft.exe` into any folder on PATH.
+To run `graft` from any command prompt or PowerShell without typing the full path:
+
+1. Press `Win`, type **"Edit the system environment variables"**, and press Enter.
+2. Click **Environment Variables**.
+3. Under **System variables**, select **Path**, then click **Edit**.
+4. Click **New**, paste the folder containing `graft.exe` (e.g. `C:\Tools\graft`), then click **OK**.
+5. Click **OK** on all open dialogs.
+6. **Restart any open terminal** windows for the change to take effect.
+
+You can now run `graft` from any terminal window.

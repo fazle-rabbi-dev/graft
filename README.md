@@ -40,7 +40,7 @@ cargo run -- <args>  # build + run
 
 ## Installation
 
-1. Download the binary (.exe) from the [Releases](LINK_HERE) page on GitHub.
+1. Download the binary (.exe) from the [Releases](https://github.com/fazle-rabbi-dev/graft/releases/tag/v0.1.0) page on GitHub.
 2. Place `graft.exe` somewhere on your machine, e.g. `D:\Tools\graft\graft.exe`.
 3. You can double-click `graft.exe` to run it interactively — it will prompt you for repo, subpath, destination, and ref.
 

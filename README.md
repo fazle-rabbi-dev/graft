@@ -1,6 +1,6 @@
 # graft
 
-![vibe coded](https://img.shields.io/badge/vibe-coded-ff69b4?style=for-the-badge)
+![Vibe-Coded](https://img.shields.io/badge/Pure-vibe%20coded-FFD60A?style=for-the-badge&labelColor=222)
 
 A small Rust CLI that downloads **only a subfolder** of a GitHub repository into a target directory.
 
@@ -17,7 +17,8 @@ graft <owner/repo> <subpath> [dest] [--ref <ref>] [--list] [--token <token>]
 - `dest` — where to extract (defaults to repo name)
 - `--ref` — branch/tag/commit (default `HEAD`)
 - `--list` — print entries instead of downloading
-- `--token` / `GITHUB_TOKEN` — for private repos
+- Auth for private repos: `--token`, `GITHUB_TOKEN`, `GH_TOKEN`, or automatically the
+  stored token from `gh auth login` (via `gh auth token`). No setup needed if the GitHub CLI is logged in.
 
 Interactive mode (double-click the exe, or run with no args): prompts for repo, subpath, destination, ref.
 

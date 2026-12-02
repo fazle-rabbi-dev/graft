@@ -74,13 +74,23 @@ fn main() -> Result<()> {
         owner, name, encode_ref(&cli.ref_)
     );
 
-    let mut req = ureq::get(&url);
-    if let Some(t) = &cli.token {
+    let token = resolve_token(&cli.token);
+    let agent: ureq::Agent = ureq::Agent::config_builder()
+        .http_status_as_error(false)
+        .build()
+        .into();
+    let mut req = agent.get(&url);
+    if let Some(t) = &token {
         req = req.header("Authorization", &format!("token {}", t));
     }
     let resp = req.call().context("failed to download tarball")?;
     if resp.status() != 200 {
-        return Err(anyhow!("HTTP {} from {}", resp.status(), url));
+        let hint = if resp.status() == 404 && token.is_none() {
+            " (404 on a private repo means unauthenticated: pass --token, set GITHUB_TOKEN, or run `gh auth login`)"
+        } else {
+            ""
+        };
+        return Err(anyhow!("HTTP {} from {}{}", resp.status(), url, hint));
     }
 
     let total = resp.headers().get("content-length")
@@ -174,6 +184,35 @@ fn parse_repo(s: &str) -> Result<(String, String)> {
     }
     Ok((parts[0].to_string(), parts[1].to_string()))
 }
+
+/// Token priority: --token / GITHUB_TOKEN / GH_TOKEN, then fall back to the
+/// GitHub CLI's stored credential (what `gh auth login` saved).
+fn resolve_token(cli_token: &Option<String>) -> Option<String> {
+    if let Some(t) = cli_token.as_ref() {
+        let t = t.trim();
+        if !t.is_empty() {
+            return Some(t.to_string());
+        }
+    }
+    for var in ["GH_TOKEN", "GITHUB_TOKEN"] {
+        if let Ok(v) = std::env::var(var) {
+            let v = v.trim();
+            if !v.is_empty() {
+                return Some(v.to_string());
+            }
+        }
+    }
+    let out = std::process::Command::new("gh")
+        .args(["auth", "token"])
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let t = String::from_utf8(out.stdout).ok()?.trim().to_string();
+    if t.is_empty() { None } else { Some(t) }
+}
+
 
 fn encode_ref(r: &str) -> String {
     // allow slash refs like refs/heads/main passed directly
